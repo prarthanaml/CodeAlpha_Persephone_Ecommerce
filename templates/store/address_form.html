@@ -1,0 +1,191 @@
+
+{% extends 'store/account_base.html' %}
+
+{% block title %}Delivery Address | PERSEPHONE{% endblock %}
+
+{% block account_content %}
+
+<section class="account-heading">
+    <p class="eyebrow">YOUR DELIVERY DETAILS</p>
+
+    {% if request.resolver_match.url_name == 'edit_address' %}
+        <h1>Edit Address</h1>
+        <p>Update your saved delivery information.</p>
+    {% else %}
+        <h1>Add New Address</h1>
+        <p>Enter your details to save a delivery address.</p>
+    {% endif %}
+</section>
+
+<div class="account-form">
+
+    <form method="POST" id="address-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="account-message error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <h2>Address Information</h2>
+
+        <div class="form-group">
+            <label for="{{ form.label.id_for_label }}">Address Type</label>
+            {{ form.label }}
+            {% for error in form.label.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.recipient_name.id_for_label }}">Recipient Name</label>
+            {{ form.recipient_name }}
+            {% for error in form.recipient_name.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number</label>
+
+            {{ form.phone.as_hidden }}
+
+            <div class="phone-input-group">
+                <select id="country-code" aria-label="Country code">
+                    <option value="+91">India (+91)</option>
+                    <option value="+1">USA / Canada (+1)</option>
+                    <option value="+44">UK (+44)</option>
+                    <option value="+971">UAE (+971)</option>
+                    <option value="+61">Australia (+61)</option>
+                    <option value="+65">Singapore (+65)</option>
+                    <option value="+60">Malaysia (+60)</option>
+                    <option value="+94">Sri Lanka (+94)</option>
+                    <option value="+880">Bangladesh (+880)</option>
+                    <option value="+977">Nepal (+977)</option>
+                    <option value="+966">Saudi Arabia (+966)</option>
+                    <option value="+49">Germany (+49)</option>
+                    <option value="+33">France (+33)</option>
+                </select>
+
+                <input type="tel"
+                       id="phone-number"
+                       placeholder="Enter phone number"
+                       autocomplete="tel-national"
+                       required>
+            </div>
+
+            {% for error in form.phone.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.address_line1.id_for_label }}">Address Line 1</label>
+            {{ form.address_line1 }}
+            {% for error in form.address_line1.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.address_line2.id_for_label }}">Address Line 2 (Optional)</label>
+            {{ form.address_line2 }}
+            {% for error in form.address_line2.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+            {% for error in form.city.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.state.id_for_label }}">State</label>
+            {{ form.state }}
+            {% for error in form.state.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.pincode.id_for_label }}">PIN / Postal Code</label>
+            {{ form.pincode }}
+            {% for error in form.pincode.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label>
+                {{ form.is_default }}
+                Set as my default delivery address
+            </label>
+            {% for error in form.is_default.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="account-actions">
+            <button type="submit" class="account-button">
+                SAVE ADDRESS
+            </button>
+
+            <a href="{% url 'address_list' %}"
+               class="account-button secondary">
+                CANCEL
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const phoneField = document.getElementById("id_phone");
+    const countryCode = document.getElementById("country-code");
+    const phoneNumber = document.getElementById("phone-number");
+    const addressForm = document.getElementById("address-form");
+
+    const codes = Array.from(countryCode.options)
+        .map(option => option.value)
+        .sort((a, b) => b.length - a.length);
+
+    // Restore an existing saved phone number.
+    if (phoneField.value) {
+        const savedPhone = phoneField.value.trim();
+
+        const matchingCode = codes.find(code =>
+            savedPhone.startsWith(code)
+        );
+
+        if (matchingCode) {
+            countryCode.value = matchingCode;
+            phoneNumber.value = savedPhone
+                .slice(matchingCode.length)
+                .trim();
+        } else {
+            phoneNumber.value = savedPhone;
+        }
+    }
+
+    // Combine country code and phone number before saving.
+    addressForm.addEventListener("submit", function () {
+
+        const number = phoneNumber.value.trim();
+
+        phoneField.value = number
+            ? countryCode.value + " " + number
+            : "";
+
+    });
+
+});
+</script>
+
+{% endblock %}

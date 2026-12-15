@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy | PERSEPHONE</title>
+<link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+
+<style>
+.info-page{background:var(--ivory);min-height:70vh;padding:76px 7% 95px;color:var(--brown)}
+.info-wrap{max-width:980px;margin:0 auto}
+.info-heading{text-align:center;max-width:760px;margin:0 auto 48px}
+.info-eyebrow{color:var(--champagne);font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.info-heading h1{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(40px,5vw,60px);margin:13px 0;color:var(--brown)}
+.info-heading p:last-child{color:#81746A;line-height:1.8}
+.info-content{background:#fff;border:1px solid #e6dbce;padding:clamp(24px,4vw,48px);line-height:1.9;color:var(--text)}
+.info-content h2{font-family:'Playfair Display',serif;font-size:27px;font-weight:400;color:var(--brown);margin:26px 0 9px}
+.info-content h2:first-child{margin-top:0}
+.info-content p{margin:0 0 15px}
+.info-content a{color:#805c3d;text-decoration:underline;text-underline-offset:3px}
+.info-callout{background:#f5f0e9;border-left:3px solid var(--champagne);padding:18px 22px;margin-top:24px}
+.contact-form{display:grid;gap:17px;margin-top:26px}
+.contact-form label{display:grid;gap:7px;font-size:14px;color:var(--brown)}
+.contact-form input,.contact-form textarea{width:100%;padding:13px 14px;border:1px solid #d8cfc4;background:#fff;color:var(--brown);font:inherit;outline:none}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--champagne)}
+.contact-form textarea{min-height:150px;resize:vertical}
+.contact-submit{justify-self:start;padding:14px 25px;border:1px solid var(--brown);background:var(--brown);color:#fff;letter-spacing:1px;font-size:12px;cursor:pointer}
+.contact-submit:hover{background:var(--champagne);border-color:var(--champagne)}
+.info-messages{margin:0 auto 20px;max-width:980px}
+.info-message{padding:13px 16px;margin-bottom:9px;background:#eee5d9;border-left:3px solid var(--champagne);color:var(--brown)}
+@media(max-width:600px){.info-page{padding:52px 5% 65px}.info-content{padding:23px 18px}}
+</style>
+
+</head>
+<body>
+{% include "store/_shared_header.html" %}
+<main class="info-page">
+<div class="info-wrap">
+<header class="info-heading">
+<p class="info-eyebrow">YOUR INFORMATION MATTERS</p>
+<h1>Privacy Policy</h1>
+<p>A clear overview of how information is handled across PERSEPHONE.</p>
+</header>
+
+<section class="info-content">
+
+<p><strong>Last updated: 15 December 2026</strong></p>
+<p>This Privacy Policy explains how PERSEPHONE handles information when you browse our website, create an account, place an order, or contact us.</p>
+<h2>Information We Collect</h2>
+<p>Depending on how you use the website, information may include your name, email address, phone number, delivery address, account details, order information, and messages you send to our team.</p>
+<h2>How We Use Information</h2>
+<p>We use information to operate your account, process and deliver orders, provide customer support, maintain shopping features such as your wishlist and bag, and improve the website experience.</p>
+<h2>Sharing and Protection</h2>
+<p>We do not publish your personal information. Information may be processed by service providers where necessary to operate the website, process payments or deliveries, or provide technical services. We take reasonable steps to protect information, but no online service can guarantee absolute security.</p>
+<h2>Cookies and Website Functionality</h2>
+<p>Our website may use session cookies and similar technologies to keep you signed in, remember your shopping bag, and support essential site functions.</p>
+<h2>Your Choices</h2>
+<p>You can review and update certain account details through your account pages. You may contact us with questions or requests relating to your information.</p>
+<h2>Contact</h2>
+<p>For privacy-related questions, email <a href="mailto:teampersephone13@gmail.com">teampersephone13@gmail.com</a>.</p>
+<div class="info-callout">This page is a starter privacy notice for the current project. Before public launch, review it against the actual data, hosting, payment, analytics, and delivery services PERSEPHONE uses.</div>
+
+</section>
+</div>
+</main>
+<footer class="footer">
+<h2>PERSEPHONE</h2>
+<p>Possibility Turns Reality</p>
+<div class="footer-links">
+<a href="{% url 'about_us' %}">About Us</a>
+<a href="{% url 'contact' %}">Contact</a>
+<a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+<a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+</div>
+<p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

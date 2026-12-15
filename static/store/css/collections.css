@@ -1,0 +1,288 @@
+/* PERSEPHONE collection pages only.
+   Kept in a separate stylesheet so these rules cannot disturb the homepage. */
+
+.collection-page {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 70vh;
+    margin: 0 auto;
+    padding: 64px clamp(22px, 5.5vw, 88px) 96px;
+    background: #F5F0E9;
+    color: #38291F;
+}
+
+.collection-page *,
+.collection-page *::before,
+.collection-page *::after {
+    box-sizing: border-box;
+}
+
+.collection-page-heading {
+    max-width: 780px;
+    margin: 0 auto 52px;
+    text-align: center;
+}
+
+.collection-eyebrow,
+.collection-section-heading > p {
+    margin: 0 0 12px;
+    color: #B69A72;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2.8px;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.collection-page-heading h1 {
+    margin: 0 0 14px;
+    color: #38291F;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(36px, 4.2vw, 54px);
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.collection-page-heading > p:last-child {
+    margin: 0;
+    color: #81746A;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.collection-section-heading {
+    margin: 0 0 22px;
+    text-align: center;
+}
+
+.collection-section-heading h2 {
+    margin: 0;
+    color: #38291F;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(27px, 3vw, 35px);
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.collection-section-heading h2 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.collection-section-heading h2 a:hover {
+    color: #9B7955;
+}
+
+/* New Arrivals: six balanced cards, three across on desktop. */
+.collection-arrivals-grid {
+    display: grid;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px 25px;
+}
+
+/* Category sketch 1: Featured left, New Arrival right. */
+.collection-highlight-grid {
+    display: grid;
+    width: 100%;
+    max-width: 1060px;
+    margin: 0 auto 76px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(28px, 5vw, 70px);
+    align-items: start;
+}
+
+.collection-highlight-column {
+    min-width: 0;
+}
+
+/* Category sketch 2: only one New Arrival card, followed by four others. */
+.collection-arrival-only {
+    width: min(100%, 430px);
+    margin: 0 auto 76px;
+}
+
+.collection-other-section {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.collection-other-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 25px 20px;
+}
+
+.collection-product-card,
+.collection-highlight-card {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #E7DED3;
+    background: #FFFEFC;
+    color: #38291F;
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.collection-product-card:hover,
+.collection-highlight-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(56, 41, 31, .10);
+}
+
+.collection-product-image {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    background: #E9E0D6;
+}
+
+.collection-highlight-image {
+    height: 390px;
+}
+
+.collection-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .5s ease;
+}
+
+.collection-product-card:hover .collection-product-image img,
+.collection-highlight-card:hover .collection-product-image img {
+    transform: scale(1.035);
+}
+
+.collection-image-tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 8px 11px;
+    background: rgba(245, 240, 233, .94);
+    color: #5B4434;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    line-height: 1;
+}
+
+.collection-image-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #EDE3D8, #D9C7B5);
+    color: #A98A68;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+}
+
+.collection-product-details {
+    padding: 18px 17px 21px;
+    text-align: center;
+}
+
+.collection-product-category {
+    display: block;
+    margin: 0 0 8px;
+    color: #A58C70;
+    font-size: 9px;
+    letter-spacing: 1.7px;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.collection-product-details h2,
+.collection-product-details h3 {
+    margin: 0 0 10px;
+    color: #38291F;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.collection-product-details strong {
+    color: #38291F;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.collection-empty {
+    grid-column: 1 / -1;
+    padding: 32px;
+    color: #81746A;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .collection-arrivals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px 17px;
+    }
+
+    .collection-other-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .collection-product-image {
+        height: 260px;
+    }
+
+    .collection-highlight-image {
+        height: 330px;
+    }
+}
+
+@media (max-width: 600px) {
+    .collection-page {
+        padding: 42px 18px 64px;
+    }
+
+    .collection-page-heading {
+        margin-bottom: 36px;
+    }
+
+    .collection-page-heading h1 {
+        font-size: 36px;
+    }
+
+    .collection-arrivals-grid,
+    .collection-other-grid,
+    .collection-highlight-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .collection-highlight-grid {
+        gap: 38px;
+        margin-bottom: 54px;
+    }
+
+    .collection-arrival-only {
+        width: 100%;
+        max-width: 380px;
+        margin-bottom: 54px;
+    }
+
+    .collection-product-image {
+        height: 310px;
+    }
+
+    .collection-highlight-image {
+        height: 360px;
+    }
+
+    .collection-product-details {
+        padding: 15px 13px 18px;
+    }
+}

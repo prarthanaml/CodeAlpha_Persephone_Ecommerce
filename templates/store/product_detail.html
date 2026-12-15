@@ -1,0 +1,306 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ product.name }} | PERSEPHONE</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+
+    <style>
+        .product-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            padding: 70px 8%;
+            background: var(--ivory);
+            align-items: center;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+        }
+
+        .detail-info .eyebrow {
+            color: var(--champagne);
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+
+        .detail-info h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 400;
+            margin: 15px 0;
+        }
+
+        .detail-category {
+            color: #81746A;
+            font-size: 14px;
+        }
+
+        .detail-price {
+            font-size: 22px;
+            margin: 25px 0;
+            color: var(--brown);
+        }
+
+        .detail-description {
+            line-height: 1.8;
+            color: var(--text);
+            margin-bottom: 25px;
+        }
+
+        .stock-status {
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .add-to-bag {
+            display: inline-block;
+            padding: 15px 35px;
+            background: var(--brown);
+            color: white;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 1.5px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 30px 8%;
+            color: var(--brown);
+        }
+
+        @media (max-width: 700px) {
+            .product-detail-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .detail-image {
+                height: 350px;
+            }
+
+            .detail-info h1 {
+                font-size: 30px;
+            }
+        }
+        
+        .add-to-wishlist {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 14px 30px;
+    background: transparent;
+    color: var(--brown);
+    border: 1px solid var(--champagne);
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    font-size: 13px;
+    transition: 0.3s ease;
+}
+
+.add-to-wishlist:hover {
+    background: #E9DFD2;
+    border-color: var(--brown);
+}
+
+    </style>
+</head>
+
+<body>
+
+    {% include "store/_shared_header.html" %}
+
+    <main>
+
+        <a href="{% url 'home' %}" class="back-link">
+            ← Back to Home
+        </a>
+
+        <section class="product-detail-container">
+
+            <div class="detail-image-wrap">
+                {% if product.image_url %}
+                    <img class="detail-image"
+                         src="{{ product.image_url }}"
+                         alt="{{ product.name }}">
+                {% elif product.category == 'Beauty' %}
+                    <img class="detail-image"
+                         src="{% static 'store/images/product-beauty.jpg' %}"
+                         alt="{{ product.name }}">
+                {% elif product.category == 'Fashion' %}
+                    <img class="detail-image"
+                         src="{% static 'store/images/product-fashion.jpg' %}"
+                         alt="{{ product.name }}">
+                {% elif product.category == 'Jewellery' %}
+                    <img class="detail-image"
+                         src="{% static 'store/images/product-jewellery.jpg' %}"
+                         alt="{{ product.name }}">
+                {% elif product.category == 'Home & Living' %}
+                    <img class="detail-image"
+                         src="{% static 'store/images/product-lifestyle.jpg' %}"
+                         alt="{{ product.name }}">
+                {% elif product.category == 'Lifestyle' %}
+                    <img class="detail-image"
+                         src="{% static 'store/images/category-lifestyle.jpg' %}"
+                         alt="{{ product.name }}">
+                {% else %}
+                    <div class="detail-image-placeholder">
+                        <span>PERSEPHONE</span>
+                        <small>{{ product.category|upper }} COLLECTION</small>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="detail-info">
+
+                {% if product.is_special_edition %}
+                <p class="eyebrow">PERSEPHONE SPECIAL EDITION</p>
+                {% else %}
+                <p class="eyebrow">PERSEPHONE COLLECTION</p>
+                {% endif %}
+
+                <h1>{{ product.name }}</h1>
+
+                <p class="detail-category">
+                    {{ product.category }} Collection
+                </p>
+
+                <h2 class="detail-price">
+                    ₹{{ product.price|floatformat:2 }}
+                </h2>
+
+                <p class="detail-description">
+                    {{ product.description }}
+                </p>
+
+                <p class="stock-status">
+                    {% if product.stock > 0 %}
+                        In Stock — {{ product.stock }} available
+                    {% else %}
+                        Currently Out of Stock
+                    {% endif %}
+                </p>
+
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+
+                    <label for="quantity" style="display: block; margin-bottom: 10px;">
+                        Quantity
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        max="{{ product.stock }}"
+                        required
+                        {% if product.stock == 0 %}disabled{% endif %}
+                        style="width: 80px; padding: 10px; margin-bottom: 20px;"
+                    >
+
+                    <br>
+
+                    <button class="add-to-bag" type="submit"
+                            {% if product.stock == 0 %}disabled{% endif %}>
+                        ADD TO BAG
+                    </button>
+                </form>
+
+               <!-- Add to Wishlist -->
+{% if request.user.is_authenticated %}
+    <form method="POST"
+          action="{% url 'add_to_wishlist' product.id %}">
+
+        {% csrf_token %}
+
+        <button type="submit" class="add-to-wishlist">
+            ♡ ADD TO WISHLIST
+        </button>
+
+    </form>
+{% else %}
+    <button type="button"
+            class="add-to-wishlist"
+            id="guestWishlistButton">
+        ♡ ADD TO WISHLIST
+    </button>
+{% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+    
+    {% if not request.user.is_authenticated %}
+    <style>
+        .guest-wishlist-modal { display:none; position:fixed; inset:0; z-index:10000;
+            background:rgba(35,25,20,.58); align-items:center; justify-content:center; padding:20px; }
+        .guest-wishlist-modal.active { display:flex; }
+        .guest-wishlist-content { width:100%; max-width:440px; padding:38px 30px;
+            background:#F5F0E9; border:1px solid #B69A72; text-align:center; }
+        .guest-wishlist-content h2 { font-family:'Playfair Display',serif; font-weight:400;
+            color:#38291F; font-size:27px; margin-bottom:14px; }
+        .guest-wishlist-content p { color:#746458; font-size:14px; line-height:1.7; margin-bottom:24px; }
+        .guest-wishlist-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+        .guest-wishlist-actions a { display:inline-block; padding:13px 18px; text-decoration:none;
+            font-size:11px; letter-spacing:1px; }
+        .guest-wishlist-primary { background:#38291F; color:#fff; }
+        .guest-wishlist-secondary { border:1px solid #38291F; color:#38291F; }
+        .guest-wishlist-close { margin-top:20px; border:0; background:transparent; color:#746458;
+            text-decoration:underline; cursor:pointer; font-size:12px; }
+    </style>
+    <div class="guest-wishlist-modal" id="guestWishlistModal" role="dialog"
+         aria-modal="true" aria-labelledby="guestWishlistTitle">
+        <div class="guest-wishlist-content">
+            <h2 id="guestWishlistTitle">Save Your Favourite Pieces</h2>
+            <p>An account is required to keep your personal wishlist. Sign in or create an account to save this product.</p>
+            <div class="guest-wishlist-actions">
+                <a class="guest-wishlist-primary" href="{% url 'begin_wishlist' product.id %}?auth=register">CREATE ACCOUNT</a>
+                <a class="guest-wishlist-secondary" href="{% url 'begin_wishlist' product.id %}?auth=login">SIGN IN</a>
+            </div>
+            <button type="button" class="guest-wishlist-close" id="closeGuestWishlist">CONTINUE BROWSING</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        const openButton = document.getElementById('guestWishlistButton');
+        const modal = document.getElementById('guestWishlistModal');
+        const closeButton = document.getElementById('closeGuestWishlist');
+        if (!openButton || !modal || !closeButton) return;
+        openButton.addEventListener('click', () => modal.classList.add('active'));
+        closeButton.addEventListener('click', () => modal.classList.remove('active'));
+        modal.addEventListener('click', event => {
+            if (event.target === modal) modal.classList.remove('active');
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') modal.classList.remove('active');
+        });
+    })();
+    </script>
+    {% endif %}
+
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

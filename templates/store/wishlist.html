@@ -1,0 +1,475 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | PERSEPHONE</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+
+    <style>
+        .wishlist-container {
+            padding: 60px 8%;
+            background: var(--ivory);
+            min-height: 65vh;
+        }
+
+        .wishlist-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .wishlist-heading p {
+            color: var(--champagne);
+            letter-spacing: 3px;
+            font-size: 12px;
+        }
+
+        .wishlist-heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 400;
+            color: var(--brown);
+            margin: 12px 0;
+        }
+
+        .wishlist-heading span {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 30px;
+        }
+
+        .wishlist-card {
+            background: #FFFFFF;
+            padding-bottom: 22px;
+            text-align: center;
+            border: 1px solid #E9DFD2;
+        }
+
+        .wishlist-card img {
+            width: 100%;
+            height: 310px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        .wishlist-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 400;
+            color: var(--brown);
+            margin: 20px 10px 8px;
+        }
+
+        .wishlist-category {
+            color: #81746A;
+            font-size: 13px;
+        }
+
+        .wishlist-price {
+            display: block;
+            color: var(--brown);
+            font-size: 17px;
+            margin: 12px 0 18px;
+        }
+
+        .wishlist-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 0 12px;
+        }
+
+        .wishlist-actions button {
+            padding: 11px 17px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .wishlist-bag-btn {
+            background: var(--brown);
+            color: #FFFFFF;
+            border: 1px solid var(--brown);
+        }
+
+        .wishlist-bag-btn:hover {
+            background: var(--champagne);
+            border-color: var(--champagne);
+        }
+
+        .wishlist-remove-btn {
+            background: transparent;
+            color: var(--brown);
+            border: 1px solid var(--brown);
+        }
+
+        .wishlist-remove-btn:hover {
+            background: #E9DFD2;
+        }
+
+        .empty-wishlist {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .empty-wishlist h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 29px;
+            font-weight: 400;
+            color: var(--brown);
+            margin-bottom: 15px;
+        }
+
+        .empty-wishlist p {
+            color: var(--text);
+            margin-bottom: 25px;
+        }
+
+        .continue-shopping {
+            display: inline-block;
+            padding: 14px 28px;
+            background: var(--brown);
+            color: #FFFFFF;
+            text-decoration: none;
+            letter-spacing: 1px;
+            font-size: 12px;
+            transition: 0.3s ease;
+        }
+
+        .continue-shopping:hover {
+            background: var(--champagne);
+        }
+
+        @media (max-width: 600px) {
+            .wishlist-container {
+                padding: 40px 5%;
+            }
+
+            .wishlist-heading h1 {
+                font-size: 30px;
+            }
+
+            .wishlist-card img {
+                height: 230px;
+            }
+        }
+
+        /* PERSEPHONE Confirmation Modal */
+
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(35, 25, 20, 0.55);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .confirm-modal.active {
+            display: flex;
+        }
+
+        .confirm-modal-content {
+            background: #F5F0E9;
+            border: 1px solid #B69A72;
+            width: 100%;
+            max-width: 430px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .confirm-modal-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 400;
+            color: #38291F;
+            margin-bottom: 14px;
+        }
+
+        .confirm-modal-content p {
+            color: #746458;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .confirm-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .confirm-modal-actions button {
+            padding: 12px 22px;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .confirm-cancel {
+            background: transparent;
+            color: #38291F;
+            border: 1px solid #38291F;
+        }
+
+        .confirm-cancel:hover {
+            background: #E9DFD2;
+        }
+
+        .confirm-remove {
+            background: #38291F;
+            color: #FFFFFF;
+            border: 1px solid #38291F;
+        }
+
+        .confirm-remove:hover {
+            background: #873D4C;
+            border-color: #873D4C;
+        }
+
+        .wishlist-auth-modal {
+            display: none; position: fixed; inset: 0; z-index: 10000;
+            background: rgba(35, 25, 20, 0.58); align-items: center;
+            justify-content: center; padding: 20px;
+        }
+        .wishlist-auth-modal.active { display: flex; }
+        .wishlist-auth-content {
+            width: 100%; max-width: 440px; padding: 38px 30px;
+            background: #F5F0E9; border: 1px solid #B69A72; text-align: center;
+        }
+        .wishlist-auth-content h2 {
+            font-family: 'Playfair Display', serif; font-weight: 400;
+            color: #38291F; font-size: 27px; margin-bottom: 14px;
+        }
+        .wishlist-auth-content p {
+            color: #746458; font-size: 14px; line-height: 1.7; margin-bottom: 24px;
+        }
+        .wishlist-auth-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .wishlist-auth-actions a {
+            display: inline-block; padding: 13px 18px; text-decoration: none;
+            font-size: 11px; letter-spacing: 1px;
+        }
+        .wishlist-auth-primary { background: #38291F; color: #fff; }
+        .wishlist-auth-secondary { border: 1px solid #38291F; color: #38291F; }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Announcement Bar -->
+    {% include "store/_shared_header.html" %}
+
+    <!-- Wishlist -->
+    <main class="wishlist-container">
+
+        <div class="wishlist-heading">
+            <p>YOUR PERSONAL COLLECTION</p>
+            <h1>My Wishlist</h1>
+            <span>Pieces you've loved, all in one place.</span>
+        </div>
+
+        {% if wishlist_items %}
+
+            <div class="wishlist-grid">
+
+                {% for item in wishlist_items %}
+
+                    <div class="wishlist-card">
+
+                        {% if item.product.image_url %}
+                            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                            {% if item.product.category == 'Beauty' %}
+                                <img src="{% static 'store/images/product-beauty.jpg' %}" alt="{{ item.product.name }}">
+                            {% elif item.product.category == 'Fashion' %}
+                                <img src="{% static 'store/images/product-fashion.jpg' %}" alt="{{ item.product.name }}">
+                            {% elif item.product.category == 'Jewellery' %}
+                                <img src="{% static 'store/images/product-jewellery.jpg' %}" alt="{{ item.product.name }}">
+                            {% else %}
+                                <img src="{% static 'store/images/product-lifestyle.jpg' %}" alt="{{ item.product.name }}">
+                            {% endif %}
+                        {% endif %}
+
+                        <h3>{{ item.product.name }}</h3>
+
+                        <p class="wishlist-category">
+                            {{ item.product.category }} Collection
+                        </p>
+
+                        <strong class="wishlist-price">
+                            ₹{{ item.product.price|floatformat:2 }}
+                        </strong>
+
+                        <div class="wishlist-actions">
+
+                            {% if item.product.stock > 0 %}
+
+                                <form method="POST"
+                                      action="{% url 'add_to_cart' item.product.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+
+                                    <button type="submit" class="wishlist-bag-btn">
+                                        ADD TO BAG
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <button type="button"
+                                        class="wishlist-bag-btn"
+                                        disabled>
+                                    OUT OF STOCK
+                                </button>
+
+                            {% endif %}
+
+                            <!-- Remove Button -->
+                            <button
+                                type="button"
+                                class="wishlist-remove-btn"
+                                data-remove-url="{% url 'remove_from_wishlist' item.product.id %}"
+                                onclick="openRemoveModal(this)">
+                                REMOVE
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-wishlist">
+                <h2>Your Wishlist is Waiting</h2>
+
+                <p>
+                    You haven't saved anything yet.
+                    Explore our collections and find something you love.
+                </p>
+
+                <a href="{% url 'home' %}" class="continue-shopping">
+                    EXPLORE COLLECTION
+                </a>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+
+
+    {% if show_auth_modal %}
+    <div class="wishlist-auth-modal active" id="wishlistAuthModal"
+         role="dialog" aria-modal="true" aria-labelledby="wishlistAuthTitle">
+        <div class="wishlist-auth-content">
+            <h2 id="wishlistAuthTitle">Your Wishlist Awaits</h2>
+            <p>Create a PERSEPHONE account or sign in to save your favourite pieces and access your personal collection.</p>
+            <div class="wishlist-auth-actions">
+                <a class="wishlist-auth-primary" href="{{ register_url }}">CREATE ACCOUNT</a>
+                <a class="wishlist-auth-secondary" href="{{ login_url }}">SIGN IN</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Wishlist Removal Confirmation Modal -->
+    <div class="confirm-modal"
+         id="removeConfirmModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="confirmModalTitle">
+
+        <div class="confirm-modal-content">
+
+            <h2 id="confirmModalTitle">Remove from Wishlist?</h2>
+
+            <p>
+                Are you sure you want to remove this piece
+                from your personal collection?
+            </p>
+
+            <form method="POST" id="removeConfirmForm">
+                {% csrf_token %}
+
+                <div class="confirm-modal-actions">
+
+                    <button type="button"
+                            class="confirm-cancel"
+                            onclick="closeRemoveModal()">
+                        CANCEL
+                    </button>
+
+                    <button type="submit" class="confirm-remove">
+                        YES, REMOVE
+                    </button>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Modal JavaScript -->
+    <script>
+        const removeModal = document.getElementById('removeConfirmModal');
+        const removeForm = document.getElementById('removeConfirmForm');
+
+        function openRemoveModal(button) {
+            removeForm.action = button.dataset.removeUrl;
+            removeModal.classList.add('active');
+        }
+
+        function closeRemoveModal() {
+            removeModal.classList.remove('active');
+        }
+
+        // Close when clicking outside the modal
+        removeModal.addEventListener('click', function(event) {
+            if (event.target === removeModal) {
+                closeRemoveModal();
+            }
+        });
+
+        // Close when pressing Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeRemoveModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

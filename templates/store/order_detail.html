@@ -1,0 +1,294 @@
+{% extends 'store/account_base.html' %}
+
+{% block account_content %}
+<section class="account-page">
+    <div class="account-heading">
+        <p class="account-eyebrow">PERSEPHONE ORDER DETAILS</p>
+        <h1>Order #{{ order.id }}</h1>
+        <p>Placed on <time class="local-datetime" data-utc="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d M Y, h:i A" }}</time></p>
+    </div>
+
+    <div class="account-card">
+        <div class="order-header">
+            <h2>Delivery Status</h2>
+            <span class="order-status">{{ order.display_status }}</span>
+        </div>
+
+        {% if order.status == 'Cancelled' %}
+            <p class="order-tracking-message">This order has been cancelled.</p>
+        {% else %}
+            <div class="order-progress" aria-label="Order progress">
+                {% for step in order.tracking_steps %}
+                    <div class="order-progress-step {% if step.completed %}completed{% endif %} {% if step.current %}current{% endif %}">
+                        <span class="progress-dot"></span>
+                        <span class="progress-label">{{ step.label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <p class="estimated-delivery">
+            Cancellation deadline: <strong><time class="local-datetime" data-utc="{{ order.cancel_deadline|date:'c' }}">{{ order.cancel_deadline|date:"d M Y, h:i A" }}</time></strong>
+        </p>
+        {% if order.display_status == 'Cancelled' %}
+            {# Cancellation is already stated above with the tracking status. #}
+        {% elif order.cancellation_allowed %}
+            <p class="order-tracking-message">You can cancel this order until the deadline above, provided it has not shipped.</p>
+            <form method="POST" action="{% url 'cancel_order' order.id %}" id="cancelOrderForm">
+                {% csrf_token %}
+                <button type="button" class="account-button" id="openCancelModal">CANCEL ORDER</button>
+            </form>
+        {% elif order.display_status == 'Shipped' or order.display_status == 'Out for Delivery' or order.display_status == 'Delivered' %}
+            <p class="order-tracking-message">Cancellation is unavailable because this order has been shipped or is further along.</p>
+        {% else %}
+            <p class="order-tracking-message">The 48-hour cancellation window has expired.</p>
+        {% endif %}
+        <p class="estimated-delivery">
+            Estimated delivery:
+            {% if order.estimated_delivery_date %}
+                <strong><time class="local-date" data-utc="{{ order.estimated_delivery_at|date:'c' }}">{{ order.estimated_delivery_date|date:"d M Y" }}</time></strong>
+            {% else %}
+                <strong>To be updated</strong>
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="account-card">
+        <h2>Items Ordered</h2>
+        {% for item in order.items.all %}
+            <div class="order-item">
+                <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <p>Quantity: {{ item.quantity }}</p>
+                </div>
+                <div>
+                    <p>Unit price: ₹{{ item.price|floatformat:2 }}</p>
+                    <strong>Subtotal: ₹{{ item.line_subtotal|floatformat:2 }}</strong>
+                </div>
+            </div>
+        {% endfor %}
+        <div class="order-footer">
+            <span>Payment: {{ order.get_payment_method_display }}</span>
+            <strong>Total: ₹{{ order.total_amount|floatformat:2 }}</strong>
+        </div>
+    </div>
+
+    <div class="account-card">
+        <h2>Delivery Details</h2>
+        <p><strong>{{ order.customer_name }}</strong></p>
+        <p>{{ order.phone }} · {{ order.email }}</p>
+        <p>{{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+    </div>
+
+    <a href="{% url 'my_orders' %}" class="account-button">BACK TO MY ORDERS</a>
+</section>
+
+<div class="cancel-modal" id="cancelModal" aria-hidden="true">
+    <div class="cancel-modal-backdrop" data-close-modal></div>
+    <section class="cancel-modal-panel" role="dialog" aria-modal="true"
+             aria-labelledby="cancelModalTitle" aria-describedby="cancelModalText">
+        <p class="cancel-modal-eyebrow">PERSEPHONE · ORDER UPDATE</p>
+        <h2 id="cancelModalTitle">Cancel this order?</h2>
+        <p id="cancelModalText">
+            Are you sure you wish to cancel this order? This action cannot be undone.
+            If you proceed, the items will be returned to your shopping inventory.
+        </p>
+        <div class="cancel-modal-actions">
+            <button type="button" class="cancel-keep-button" id="keepOrderButton">KEEP MY ORDER</button>
+            <button type="button" class="cancel-confirm-button" id="confirmCancelButton">CONFIRM CANCELLATION</button>
+        </div>
+    </section>
+</div>
+
+<style>
+.order-progress {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 25px 0 18px;
+}
+.order-progress-step {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #9A8E83;
+    font-size: 11px;
+    gap: 8px;
+}
+.progress-dot {
+    width: 13px;
+    height: 13px;
+    border: 2px solid #CFC5BA;
+    border-radius: 50%;
+    background: #fff;
+}
+.order-progress-step.completed .progress-dot {
+    background: #B69A72;
+    border-color: #B69A72;
+}
+.order-progress-step.current {
+    color: #38291F;
+    font-weight: 700;
+}
+.order-progress-step.current .progress-dot {
+    outline: 3px solid #E9DFD2;
+}
+.progress-label { overflow-wrap: anywhere; }\n.account-card form { margin-top: 16px; }
+.estimated-delivery,
+.order-tracking-message {
+    margin: 12px 0 18px;
+    color: #6F6258;
+    font-size: 13px;
+}
+@media (max-width: 600px) {
+    .order-progress { gap: 3px; }
+    .order-progress-step { font-size: 9px; }
+}
+
+/* More breathing space between sections */
+.account-card {
+    padding: 32px 38px;
+    margin-bottom: 28px;
+    border: 1px solid #E9DFD2;
+    box-shadow: 0 5px 18px rgba(56, 41, 31, 0.04);
+}
+
+/* Section headings */
+.account-card h2 {
+    margin-bottom: 25px;
+    line-height: 1.4;
+}
+
+/* Product information */
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 25px;
+    padding: 20px 0;
+    border-bottom: 1px solid #EEE7DE;
+    line-height: 1.8;
+}
+
+.order-item p {
+    margin: 5px 0;
+    line-height: 1.8;
+}
+
+/* Payment and total */
+.order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-top: 24px;
+    margin-top: 12px;
+    line-height: 1.8;
+    border-top: 1px solid #DCCDBB;
+}
+
+/* Delivery information */
+.account-card p {
+    line-height: 1.9;
+    margin-bottom: 12px;
+}
+
+.account-card p:last-child {
+    margin-bottom: 0;
+}
+
+/* Tracking section */
+.estimated-delivery {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #EEE7DE;
+    line-height: 1.8;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .account-card {
+        padding: 22px 18px;
+    }
+
+    .order-item,
+    .order-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* PERSEPHONE cancellation confirmation */
+.cancel-modal { display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:20px; }
+.cancel-modal.is-open { display:flex; }
+.cancel-modal-backdrop { position:absolute; inset:0; background:rgba(35,26,21,.62); }
+.cancel-modal-panel { position:relative; width:min(100%, 500px); padding:38px 36px; background:#F5F0E9; border:1px solid #B69A72; box-shadow:0 18px 55px rgba(25,18,14,.24); text-align:center; }
+.cancel-modal-eyebrow { margin:0 0 14px; color:#9A8060; font-size:10px; letter-spacing:2.2px; }
+.cancel-modal-panel h2 { margin:0 0 14px; color:#38291F; font-family:'Playfair Display',serif; font-size:29px; font-weight:400; }
+.cancel-modal-panel > p:not(.cancel-modal-eyebrow) { color:#6F6258; font-size:14px; line-height:1.8; }
+.cancel-modal-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:26px; }
+.cancel-modal-actions button { min-height:46px; padding:13px 18px; border:1px solid #38291F; cursor:pointer; font-size:10px; letter-spacing:1px; }
+.cancel-keep-button { background:transparent; color:#38291F; }
+.cancel-confirm-button { background:#38291F; color:#fff; }
+.cancel-keep-button:hover { background:#E9DFD2; }
+.cancel-confirm-button:hover { background:#873D4C; border-color:#873D4C; }
+.cancel-modal-actions button:focus-visible { outline:3px solid #B69A72; outline-offset:3px; }
+@media(max-width:520px) { .cancel-modal-panel { padding:30px 20px; } .cancel-modal-actions { flex-direction:column; } .cancel-modal-actions button { width:100%; } }
+.local-datetime, .local-date { font-variant-numeric:tabular-nums; }
+</style>
+<script>
+(function () {
+    const dtf = new Intl.DateTimeFormat(undefined, {
+        day:'2-digit', month:'short', year:'numeric',
+        hour:'2-digit', minute:'2-digit', hour12:true
+    });
+    const df = new Intl.DateTimeFormat(undefined, {day:'2-digit', month:'short', year:'numeric'});
+    document.querySelectorAll('.local-datetime[data-utc]').forEach(el => {
+        const d = new Date(el.dataset.utc);
+        if (!Number.isNaN(d.getTime())) {
+            el.textContent = dtf.format(d);
+            el.title = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+        }
+    });
+    document.querySelectorAll('.local-date[data-utc]').forEach(el => {
+        const d = new Date(el.dataset.utc);
+        if (!Number.isNaN(d.getTime())) {
+            el.textContent = df.format(d);
+            el.title = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local date';
+        }
+    });
+
+    const modal = document.getElementById('cancelModal');
+    const openButton = document.getElementById('openCancelModal');
+    const keepButton = document.getElementById('keepOrderButton');
+    const confirmButton = document.getElementById('confirmCancelButton');
+    const form = document.getElementById('cancelOrderForm');
+    if (!modal || !openButton || !form) return;
+    function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        openButton.focus();
+    }
+    function openModal() {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        keepButton.focus();
+    }
+    openButton.addEventListener('click', openModal);
+    keepButton.addEventListener('click', closeModal);
+    modal.querySelectorAll('[data-close-modal]').forEach(el => el.addEventListener('click', closeModal));
+    confirmButton.addEventListener('click', function () {
+        confirmButton.disabled = true;
+        confirmButton.textContent = 'PROCESSING...';
+        form.submit();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,242 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PERSEPHONE | Possibility Turns Reality</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+
+    <style>
+        /* PERSEPHONE Logout Confirmation */
+        .logout-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(35, 25, 19, 0.65);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .logout-modal.active {
+            display: flex;
+        }
+
+        .logout-modal-content {
+            background: #F5F0E9;
+            width: 100%;
+            max-width: 460px;
+            padding: 38px;
+            text-align: center;
+            border: 1px solid #B69A72;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .logout-modal-content h2 {
+            font-family: 'Playfair Display', serif;
+            color: #38291F;
+            font-size: 30px;
+            margin-bottom: 14px;
+        }
+
+        .logout-modal-content p {
+            color: #51443B;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .logout-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .logout-confirm-btn,
+        .logout-cancel-btn {
+            padding: 13px 25px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: 1px solid #38291F;
+            transition: 0.3s ease;
+        }
+
+        .logout-confirm-btn {
+            background: #38291F;
+            color: #FFFFFF;
+        }
+
+        .logout-confirm-btn:hover {
+            background: #B69A72;
+            border-color: #B69A72;
+        }
+
+        .logout-cancel-btn {
+            background: transparent;
+            color: #38291F;
+        }
+
+        .logout-cancel-btn:hover {
+            background: #E9DFD2;
+        }
+
+        @media (max-width: 480px) {
+            .logout-modal-content {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "store/_shared_header.html" %}
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <div class="hero-content">
+            <p class="eyebrow">THE ART OF EVERYDAY LIVING</p>
+
+            <h1>Discover a World<br>Beyond the Ordinary.</h1>
+
+            <p class="hero-description">
+                From timeless fashion to everyday essentials,
+                find everything that makes you, YOU.
+            </p>
+
+            <a href="{% url 'special_edition' %}" class="shop-button">
+                EXPLORE COLLECTION
+            </a>
+        </div>
+
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="collections">
+
+        <div class="section-heading">
+            <p>CURATED FOR YOU</p>
+            <h2>Explore Our Collections</h2>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="{% url 'category_collection' 'beauty' %}" class="category-card beauty"
+               aria-label="Explore beauty collection">
+                <span>BEAUTY</span>
+            </a>
+
+            <a href="{% url 'category_collection' 'fashion' %}" class="category-card fashion"
+               aria-label="Explore fashion collection">
+                <span>FASHION</span>
+            </a>
+
+            <a href="{% url 'category_collection' 'jewellery' %}" class="category-card jewellery"
+               aria-label="Explore jewellery collection">
+                <span>JEWELLERY</span>
+            </a>
+
+            <a href="{% url 'category_collection' 'lifestyle' %}" class="category-card lifestyle"
+               aria-label="Explore lifestyle collection">
+                <span>LIFESTYLE</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Featured Products -->
+    <section class="featured" id="featured">
+
+        <div class="section-heading">
+            <p>HANDPICKED FOR YOU</p>
+            <h2>Our Featured Selection</h2>
+            <span>Discover pieces worth making your own.</span>
+        </div>
+
+        <div class="product-grid">
+
+            {% for product in featured_products %}
+
+            <div class="product-card">
+
+                <a href="{% url 'product_detail' product.id %}"
+                   style="display: block; color: inherit; text-decoration: none;">
+
+                    {% if product.category == 'Beauty' %}
+
+                        <img class="product-image product-one"
+                             src="{% static 'store/images/product-beauty.jpg' %}"
+                             alt="{{ product.name }}"
+                             style="width: 100%; height: 260px; object-fit: cover; display: block;">
+
+                    {% elif product.category == 'Fashion' %}
+
+                        <img class="product-image product-two"
+                             src="{% static 'store/images/product-fashion.jpg' %}"
+                             alt="{{ product.name }}"
+                             style="width: 100%; height: 260px; object-fit: cover; display: block;">
+
+                    {% elif product.category == 'Jewellery' %}
+
+                        <img class="product-image product-three"
+                             src="{% static 'store/images/product-jewellery.jpg' %}"
+                             alt="{{ product.name }}"
+                             style="width: 100%; height: 260px; object-fit: cover; display: block;">
+
+                    {% else %}
+
+                        <img class="product-image product-four"
+                             src="{% static 'store/images/product-lifestyle.jpg' %}"
+                             alt="{{ product.name }}"
+                             style="width: 100%; height: 260px; object-fit: cover; display: block;">
+
+                    {% endif %}
+
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.category }} Collection</p>
+                    <strong>₹{{ product.price|floatformat:2 }}</strong>
+
+                </a>
+
+            </div>
+
+            {% empty %}
+
+                <p>No featured products available at the moment.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Brand Statement -->
+    <section class="brand-statement">
+        <p>PERSEPHONE</p>
+        <h2>Possibility Turns Reality.</h2>
+        <span>Where Every Choice Becomes a Statement.</span>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+
+
+</body>
+</html>

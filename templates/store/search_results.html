@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results | PERSEPHONE</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+<body>
+    {% include "store/_shared_header.html" %}
+    <main class="search-page">
+        <div class="search-heading">
+            <p class="search-eyebrow">DISCOVER YOUR NEXT FAVOURITE</p>
+            <h1>Search Results</h1>
+            {% if search_query %}
+                <p>Showing results for “{{ search_query }}”</p>
+            {% else %}
+                <p>Enter a product name, category or keyword to begin exploring.</p>
+            {% endif %}
+        </div>
+
+        {% if search_query %}
+            {% if products %}
+                <div class="search-product-grid">
+                    {% for product in products %}
+                        <article class="search-product-card">
+                            <a href="{% url 'product_detail' product.id %}">
+                                {% if product.image_url %}
+                                    <img class="search-product-image" src="{{ product.image_url }}" alt="{{ product.name }}">
+                                {% elif product.category == 'Beauty' %}
+                                    <img class="search-product-image" src="{% static 'store/images/product-beauty.jpg' %}" alt="{{ product.name }}">
+                                {% elif product.category == 'Fashion' %}
+                                    <img class="search-product-image" src="{% static 'store/images/product-fashion.jpg' %}" alt="{{ product.name }}">
+                                {% elif product.category == 'Jewellery' %}
+                                    <img class="search-product-image" src="{% static 'store/images/product-jewellery.jpg' %}" alt="{{ product.name }}">
+                                {% elif product.category == 'Home & Living' %}
+                                    <img class="search-product-image" src="{% static 'store/images/product-lifestyle.jpg' %}" alt="{{ product.name }}">
+                                {% elif product.category == 'Lifestyle' %}
+                                    <img class="search-product-image" src="{% static 'store/images/category-lifestyle.jpg' %}" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="search-product-placeholder"><span>PERSEPHONE</span><small>{{ product.category|upper }}</small></div>
+                                {% endif %}
+                                <div class="search-product-info">
+                                    <p>{{ product.category }}</p>
+                                    <h2>{{ product.name }}</h2>
+                                    <strong>₹{{ product.price|floatformat:2 }}</strong>
+                                </div>
+                            </a>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="search-empty">
+                    <h2>No matching pieces found</h2>
+                    <p>Try the beginning of a product word, a category, or a related keyword.</p>
+                    <a href="{% url 'home' %}">EXPLORE COLLECTIONS</a>
+                </div>
+            {% endif %}
+        {% endif %}
+    </main>
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

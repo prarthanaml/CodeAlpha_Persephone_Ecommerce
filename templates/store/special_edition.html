@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Edition | PERSEPHONE</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+    <style>
+        .special-edition-page { background: var(--ivory); min-height: 70vh; padding: 78px 7% 100px; }
+        .special-edition-heading { text-align: center; max-width: 760px; margin: 0 auto 58px; }
+        .special-edition-heading .eyebrow { color: var(--champagne); letter-spacing: 3px; font-size: 12px; }
+        .special-edition-heading h1 { font-family: 'Playfair Display', serif; color: var(--brown); font-size: clamp(42px, 5vw, 64px); font-weight: 400; margin: 14px 0; }
+        .special-edition-heading p:last-child { color: #81746A; line-height: 1.8; }
+        .special-edition-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px; max-width: 1120px; margin: 0 auto; }
+        .special-edition-card { display: block; background: #fff; border: 1px solid #e6dbce; color: var(--brown); text-align: center; text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
+        .special-edition-card:hover { transform: translateY(-5px); box-shadow: 0 14px 32px rgba(56,41,31,.10); }
+        .special-edition-image { width: 100%; height: 440px; object-fit: cover; display: block; background: #e9dfd2; }
+        .special-edition-placeholder { height: 440px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(135deg,#e9dfd2,#d9c6b1); color: #9b7c56; letter-spacing: 4px; }
+        .special-edition-placeholder strong { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 400; letter-spacing: 2px; }
+        .special-edition-card-copy { padding: 25px 18px 29px; }
+        .special-edition-card-copy .eyebrow { color: #a88a64; font-size: 10px; letter-spacing: 2px; }
+        .special-edition-card-copy h2 { font-family: 'Playfair Display', serif; font-size: 25px; font-weight: 400; margin: 10px 0; }
+        .special-edition-card-copy p { color: #81746A; margin: 0 0 12px; }
+        .special-edition-price { font-weight: 600; color: var(--brown); }
+        .special-edition-empty { text-align: center; color: #81746A; padding: 40px 20px; grid-column: 1 / -1; }
+        @media (max-width: 700px) { .special-edition-page { padding: 55px 5% 70px; } .special-edition-grid { grid-template-columns: 1fr; gap: 24px; } .special-edition-image, .special-edition-placeholder { height: 360px; } }
+    </style>
+</head>
+<body>
+    {% include "store/_shared_header.html" %}
+    <main class="special-edition-page">
+        <header class="special-edition-heading">
+            <p class="eyebrow">EXCLUSIVELY PERSEPHONE</p>
+            <h1>The Special Edition</h1>
+            <p>Two distinctive creations, thoughtfully curated in a collection of their own. Available exclusively here.</p>
+        </header>
+        <section class="special-edition-grid" aria-label="Special Edition products">
+            {% for product in products %}
+                <a class="special-edition-card" href="{% url 'product_detail' product.id %}">
+                    {% if product.image_url %}
+                        <img class="special-edition-image" src="{{ product.image_url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="special-edition-placeholder"><strong>PERSEPHONE</strong><span>SPECIAL EDITION</span></div>
+                    {% endif %}
+                    <div class="special-edition-card-copy">
+                        <p class="eyebrow">LIMITED COLLECTION</p>
+                        <h2>{{ product.name }}</h2>
+                        <p>Discover this exclusive PERSEPHONE creation.</p>
+                        <span class="special-edition-price">₹{{ product.price|floatformat:2 }}</span>
+                    </div>
+                </a>
+            {% empty %}
+                <p class="special-edition-empty">Our Special Edition collection is being prepared. Please return soon.</p>
+            {% endfor %}
+        </section>
+    </main>
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'wishlist' %}">Wishlist</a>
+        <a href="{% url 'cart' %}">Shopping Bag</a>
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

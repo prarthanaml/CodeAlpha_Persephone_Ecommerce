@@ -1,0 +1,266 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | PERSEPHONE</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+    <style>
+        .confirmation-container {
+            min-height: 65vh;
+            padding: 65px 8% 80px;
+            background: var(--ivory);
+        }
+
+        .confirmation-card {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 45px;
+            background: var(--white);
+            border: 1px solid #E5DDD3;
+            text-align: center;
+        }
+
+        .confirmation-mark {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 22px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--champagne);
+            border-radius: 50%;
+            color: var(--champagne);
+            font-size: 27px;
+        }
+
+        .confirmation-eyebrow {
+            color: var(--champagne);
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .confirmation-card h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            font-size: 36px;
+            color: var(--brown);
+            margin-bottom: 14px;
+        }
+
+        .confirmation-intro {
+            max-width: 520px;
+            margin: 0 auto 28px;
+            color: #81746A;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .order-reference {
+            display: inline-block;
+            padding: 13px 22px;
+            background: #F8F5F0;
+            color: var(--brown);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .confirmation-details {
+            margin: 0 auto 28px;
+            max-width: 520px;
+            padding: 22px 0;
+            border-top: 1px solid #EAE4DC;
+            border-bottom: 1px solid #EAE4DC;
+            text-align: left;
+        }
+
+        .confirmation-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 9px 0;
+            font-size: 13px;
+        }
+
+        .confirmation-row span {
+            color: #81746A;
+        }
+
+        .confirmation-row strong {
+            color: var(--brown);
+            text-align: right;
+        }
+
+        .confirmation-products {
+            max-width: 520px;
+            margin: 0 auto 30px;
+            text-align: left;
+        }
+
+        .confirmation-products h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 400;
+            margin-bottom: 14px;
+        }
+
+        .confirmation-product {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid #F0EBE5;
+            font-size: 13px;
+        }
+
+        .confirmation-product span:last-child {
+            white-space: nowrap;
+        }
+
+        .confirmation-button {
+            display: inline-block;
+            padding: 15px 28px;
+            background: var(--brown);
+            color: var(--white);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            transition: background .2s ease;
+        }
+
+        .confirmation-button:hover {
+            background: var(--burgundy);
+        }
+
+        @media (max-width: 550px) {
+            .confirmation-container {
+                padding: 40px 5% 55px;
+            }
+
+            .confirmation-card {
+                padding: 32px 20px;
+            }
+
+            .confirmation-card h1 {
+                font-size: 29px;
+            }
+
+            .confirmation-row {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% include "store/_shared_header.html" %}
+
+    <main class="confirmation-container">
+        <section class="confirmation-card">
+            <div class="confirmation-mark" aria-hidden="true">✓</div>
+            <p class="confirmation-eyebrow">THANK YOU FOR CHOOSING PERSEPHONE</p>
+            <h1>Your order has been placed.</h1>
+            <p class="confirmation-intro">
+                Thank you for shopping with us. Your order has been received.
+                You can check its latest status from My Orders.
+            </p>
+
+            <div class="order-reference">
+                Order Number: <strong>#{{ order.id }}</strong>
+            </div>
+
+            <div class="confirmation-details">
+                <div class="confirmation-row">
+                    <span>Order Date</span>
+                    <strong><time class="local-datetime" data-utc="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d M Y, h:i A" }}</time></strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Order Status</span>
+                    <strong>{{ order.status }}</strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Estimated Delivery</span>
+                    <strong><time class="local-date" data-utc="{{ order.estimated_delivery_at|date:'c' }}">{{ order.estimated_delivery_date|date:"d M Y" }}</time></strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Cancellation Deadline</span>
+                    <strong><time class="local-datetime" data-utc="{{ order.cancel_deadline|date:'c' }}">{{ order.cancel_deadline|date:"d M Y, h:i A" }}</time></strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Payment Method</span>
+                    <strong>Cash on Delivery</strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Deliver To</span>
+                    <strong>{{ order.customer_name }}</strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Delivery Address</span>
+                    <strong>
+                        {{ order.address }}, {{ order.city }},
+                        {{ order.state }} - {{ order.pincode }}
+                    </strong>
+                </div>
+                <div class="confirmation-row">
+                    <span>Order Total</span>
+                    <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+                </div>
+            </div>
+
+            <div class="confirmation-products">
+                <h2>Order Details</h2>
+                {% for item in order.items.all %}
+                    <div class="confirmation-product">
+                        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                        <span>₹{{ item.price|floatformat:2 }} × {{ item.quantity }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'my_orders' %}" class="confirmation-button">
+                    VIEW MY ORDERS
+                </a>
+            {% endif %}
+            <a href="{% url 'home' %}" class="confirmation-button">
+                CONTINUE SHOPPING
+            </a>
+        </section>
+    </main>
+
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+
+<script>
+(function () {
+    const dtf = new Intl.DateTimeFormat(undefined, {
+        day:'2-digit', month:'short', year:'numeric',
+        hour:'2-digit', minute:'2-digit', hour12:true
+    });
+    const df = new Intl.DateTimeFormat(undefined, {day:'2-digit', month:'short', year:'numeric'});
+    document.querySelectorAll('.local-datetime[data-utc]').forEach(el => {
+        const d = new Date(el.dataset.utc);
+        if (!Number.isNaN(d.getTime())) {
+            el.textContent = dtf.format(d);
+            el.title = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+        }
+    });
+    document.querySelectorAll('.local-date[data-utc]').forEach(el => {
+        const d = new Date(el.dataset.utc);
+        if (!Number.isNaN(d.getTime())) {
+            el.textContent = df.format(d);
+            el.title = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local date';
+        }
+    });
+})();
+</script>
+</body>
+</html>

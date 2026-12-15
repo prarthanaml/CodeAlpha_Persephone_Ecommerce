@@ -1,0 +1,94 @@
+
+{% extends 'store/account_base.html' %}
+
+{% block title %}My Account | PERSEPHONE{% endblock %}
+
+{% block account_content %}
+
+<section class="account-heading">
+    <p class="account-eyebrow">WELCOME TO PERSEPHONE</p>
+    <h1>My Account</h1>
+    <p>Manage your personal details, addresses and purchases.</p>
+</section>
+
+<div class="account-grid">
+
+    <!-- Personal Details -->
+    <div class="account-card"> 
+        <h2>Personal Details</h2>
+
+        <p><strong>Name:</strong> {{ request.user.first_name }}</p>
+        <p><strong>Email:</strong> {{ request.user.email }}</p>
+        <p>
+            <strong>Phone:</strong>
+            {% if profile.phone %}
+                {{ profile.phone }}
+            {% else %}
+                Not added yet
+            {% endif %}
+        </p>
+
+        <a href="{% url 'edit_profile' %}" class="account-button">
+            Edit Profile
+        </a>
+    </div>
+
+    <!-- Saved Addresses -->
+    <div class="account-card">
+        <h2>Saved Addresses</h2>
+
+        <p>You have {{ addresses|length }} saved address(es).</p>
+
+        {% for address in addresses %}
+            {% if address.is_default %}
+                <p>
+                    <strong>Default address:</strong>
+                    {{ address.city }}, {{ address.state }}
+                </p>
+            {% endif %}
+        {% empty %}
+            <p>You haven't saved an address yet.</p>
+        {% endfor %}
+
+        <a href="{% url 'address_list' %}" class="account-button">
+            Manage Addresses
+        </a>
+    </div>
+
+    <!-- Your Orders -->
+    <div class="account-card">
+        <h2>Your Orders</h2>
+
+        <p>Recently placed orders: {{ recent_orders|length }}</p>
+
+        {% for order in recent_orders %}
+            <p>
+                <strong>Order #{{ order.id }}</strong>
+                — ₹{{ order.total_amount }}
+                <span>{{ order.status }}</span>
+            </p>
+        {% empty %}
+            <p>You haven't placed any orders yet.</p>
+        {% endfor %}
+
+        <a href="{% url 'my_orders' %}" class="account-button">
+            View All Orders
+        </a>
+    </div>
+
+    <!-- Account Security -->
+    <div class="account-card">
+        <h2>Account Security</h2>
+
+        <p>
+            Keep your account secure by updating your password regularly.
+        </p>
+
+        <a href="{% url 'change_password' %}" class="account-button">
+            Change Password
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | PERSEPHONE</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+<body>
+    {% include "store/_shared_header.html" %}
+
+    <main class="notifications-page">
+        <div class="notifications-heading">
+            <p class="eyebrow">A LITTLE UPDATE FROM US</p>
+            <h1>Your Notifications</h1>
+            <p>Stay up to date with your PERSEPHONE orders.</p>
+        </div>
+
+        <div class="notifications-toolbar">
+            <span>{{ notifications|length }} notification{{ notifications|length|pluralize }}</span>
+            {% if notifications %}
+                <form method="post" action="{% url 'mark_all_notifications_read' %}">
+                    {% csrf_token %}
+                    <button class="notification-action" type="submit">MARK ALL AS READ</button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% for notification in notifications %}
+            <article class="notification-card {% if notification.is_read %}read{% else %}unread{% endif %}">
+                <span class="notification-dot" aria-hidden="true"></span>
+                <div class="notification-content">
+                    <h2>{{ notification.title }}</h2>
+                    <p>{{ notification.message }}</p>
+                    <time class="local-notification-time" datetime="{{ notification.created_at|date:'c' }}">
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </time>
+                </div>
+                <div class="notification-controls">
+                    {% if notification.order_id %}
+                        <form method="post" action="{% url 'mark_notification_read' notification.id %}">
+                            {% csrf_token %}
+                            <button class="notification-action" type="submit">VIEW ORDER</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'delete_notification' notification.id %}">
+                        {% csrf_token %}
+                        <button class="notification-action" type="submit">DISMISS</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <div class="notification-empty">
+                <h2>You're all caught up.</h2>
+                <p>When there's an update about your orders, it will appear here.</p>
+                <a href="{% url 'home' %}">CONTINUE EXPLORING</a>
+            </div>
+        {% endfor %}
+    </main>
+
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+
+    <script>
+    document.querySelectorAll('.local-notification-time').forEach(function (element) {
+        const value = element.getAttribute('datetime');
+        if (!value) return;
+        const date = new Date(value);
+        if (!Number.isNaN(date.getTime())) {
+            element.textContent = new Intl.DateTimeFormat(undefined, {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            }).format(date);
+        }
+    });
+    </script>
+</body>
+</html>

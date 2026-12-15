@@ -1,0 +1,216 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | PERSEPHONE</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+    <script src="{% static 'store/js/password-toggle.js' %}" defer></script>
+
+    <style>
+        .auth-section {
+            min-height: 75vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            background: var(--ivory);
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 520px;
+            padding: 45px;
+            background: #fff;
+            border: 1px solid #e8dfd4;
+        }
+
+        .auth-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-heading .eyebrow {
+            color: var(--champagne);
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+
+        .auth-heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            font-weight: 400;
+            color: var(--brown);
+            margin: 12px 0;
+        }
+
+        .auth-heading p {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .auth-form p {
+            margin-bottom: 18px;
+        }
+
+        .auth-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--brown);
+            font-size: 13px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d9cec2;
+            background: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: var(--champagne);
+        }
+
+        .auth-form ul {
+            color: #81746A;
+            font-size: 12px;
+            padding-left: 20px;
+            margin-top: 7px;
+        }
+
+        .field-error {
+            color: #a13f4c;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 12px;
+            background: var(--brown);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+        }
+
+        .auth-button:hover {
+            background: #594337;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .auth-switch a {
+            color: var(--brown);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--brown);
+            font-size: 13px;
+        }
+
+        @media (max-width: 550px) {
+            .auth-container {
+                padding: 30px 22px;
+            }
+
+            .auth-heading h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "store/_shared_header.html" %}
+
+    <main class="auth-section">
+
+        <section class="auth-container">
+
+            <div class="auth-heading">
+                <p class="eyebrow">WELCOME TO PERSEPHONE</p>
+                <h1>Create Your Account</h1>
+                <p>Discover a world of possibilities, curated for you.</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                {% if form.non_field_errors %}
+                    <div class="field-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <p>
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="field-help">
+                                {{ field.help_text|safe }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </p>
+                {% endfor %}
+
+                <button type="submit" class="auth-button">
+                    CREATE ACCOUNT
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                Already have an account?
+                <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign In</a>
+            </div>
+
+            <a href="{% url 'home' %}" class="back-home">
+                ← Back to Home
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+    <h2>PERSEPHONE</h2>
+    <p>Possibility Turns Reality</p>
+    <div class="footer-links">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+    </div>
+    <p class="copyright">© 2026 PERSEPHONE. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

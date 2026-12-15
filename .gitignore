@@ -1,0 +1,23 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# Local database
+db.sqlite3
+
+# Django collected static files
+staticfiles/
+
+# Environment-specific files
+.vscode/
+
+run_order_status_update.bat
+

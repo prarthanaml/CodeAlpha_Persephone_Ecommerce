@@ -1,0 +1,203 @@
+{% load static %}
+<div class="announcement">A WORLD OF POSSIBILITIES, JUST A CLICK AWAY.</div>
+
+<header class="main-header">
+    <a href="{% url 'home' %}" class="logo" aria-label="PERSEPHONE Home">
+        <img src="{% static 'store/images/logo.png' %}" alt="PERSEPHONE - Possibility Turns Reality">
+    </a>
+
+    <form class="header-search" action="{% url 'search' %}" method="get" role="search">
+        <input type="search" name="q" value="{{ search_query|default:'' }}"
+               placeholder="Search for products, collections..." aria-label="Search products">
+        <button type="submit" aria-label="Search">
+            <span>SEARCH</span>
+        </button>
+        <div class="search-suggestions" id="searchSuggestions" hidden aria-live="polite"></div>
+    </form>
+
+    <div class="header-actions">
+        <a href="{% url 'home' %}" class="header-link">Home</a>
+        <a href="{% url 'wishlist' %}" class="header-link">Wishlist</a>
+        <a href="{% url 'cart' %}" class="header-link">Bag <span class="header-count">({{ cart_count|default:0 }})</span></a>
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'notifications' %}" class="header-link notification-link" aria-label="Notifications">
+                Notifications
+                {% if unread_notification_count %}
+                    <span class="notification-badge">{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'my_account' %}" class="header-link">Account</a>
+            <form method="POST" action="{% url 'logout' %}" id="sharedLogoutForm" class="header-logout-form">
+                {% csrf_token %}
+                <button type="button" class="header-link logout-button" id="sharedLogoutButton">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="header-link">Sign In</a>
+            <a href="{% url 'register' %}" class="header-link">Create Account</a>
+        {% endif %}
+    </div>
+</header>
+
+<nav class="category-nav" aria-label="Main product categories">
+    <a href="{% url 'new_arrivals' %}">New Arrivals</a>
+    <a href="{% url 'category_collection' 'beauty' %}">Beauty</a>
+    <a href="{% url 'category_collection' 'fashion' %}">Fashion</a>
+    <a href="{% url 'category_collection' 'jewellery' %}">Jewellery</a>
+    <a href="{% url 'category_collection' 'accessories' %}">Accessories</a>
+    <a href="{% url 'category_collection' 'lifestyle' %}">Lifestyle</a>
+    <a href="{% url 'category_collection' 'home-living' %}">Home &amp; Living</a>
+</nav>
+
+{% if request.user.is_authenticated %}
+<div class="logout-modal" id="sharedLogoutModal" aria-hidden="true">
+    <div class="logout-modal-content" role="dialog" aria-modal="true" aria-labelledby="sharedLogoutTitle">
+        <h2 id="sharedLogoutTitle">Leaving So Soon?</h2>
+        <p>Are you sure you want to log out of your PERSEPHONE account?</p>
+        <div class="logout-modal-actions">
+            <button type="button" class="logout-cancel-btn" id="sharedCancelLogout">CANCEL</button>
+            <button type="button" class="logout-confirm-btn" id="sharedConfirmLogout">YES, LOG OUT</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const button = document.getElementById('sharedLogoutButton');
+    const modal = document.getElementById('sharedLogoutModal');
+    const cancel = document.getElementById('sharedCancelLogout');
+    const confirm = document.getElementById('sharedConfirmLogout');
+    const form = document.getElementById('sharedLogoutForm');
+    if (!button || !modal || !cancel || !confirm || !form) return;
+    const closeModal = () => {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+    };
+    button.addEventListener('click', () => {
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+    });
+    cancel.addEventListener('click', closeModal);
+    confirm.addEventListener('click', () => form.submit());
+    modal.addEventListener('click', event => {
+        if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeModal();
+    });
+})();
+</script>
+{% endif %}
+
+<script>
+(function () {
+    const form = document.querySelector('.header-search');
+    if (!form) return;
+    const input = form.querySelector('input[name="q"]');
+    const panel = form.querySelector('#searchSuggestions');
+    if (!input || !panel) return;
+
+    let requestNumber = 0;
+    let debounceTimer;
+
+    function closeSuggestions() {
+        panel.hidden = true;
+        panel.innerHTML = '';
+    }
+
+    function showMessage(message) {
+        panel.innerHTML = '<p class="search-suggestion-message"></p>';
+        panel.querySelector('p').textContent = message;
+        panel.hidden = false;
+    }
+
+    function imageFallback(category) {
+        const images = {
+            'Beauty': '/static/store/images/product-beauty.jpg',
+            'Fashion': '/static/store/images/product-fashion.jpg',
+            'Jewellery': '/static/store/images/product-jewellery.jpg',
+            'Home & Living': '/static/store/images/product-lifestyle.jpg',
+            'Lifestyle': '/static/store/images/category-lifestyle.jpg'
+        };
+        return images[category] || '';
+    }
+
+    function renderResults(results) {
+        panel.innerHTML = '';
+        if (!results.length) {
+            showMessage('No matching products found. Try a product name, category or keyword.');
+            return;
+        }
+
+        results.forEach(product => {
+            const link = document.createElement('a');
+            link.className = 'search-suggestion-item';
+            link.href = product.url;
+
+            const image = document.createElement('img');
+            image.alt = '';
+            image.src = product.image_url || imageFallback(product.category);
+            if (!image.src || image.src === window.location.href) {
+                image.hidden = true;
+            }
+            image.onerror = function () {
+                this.hidden = true;
+            };
+
+            const details = document.createElement('span');
+            details.className = 'search-suggestion-details';
+            const name = document.createElement('strong');
+            name.textContent = product.name;
+            const category = document.createElement('small');
+            category.textContent = product.category;
+            details.append(name, category);
+            link.append(image, details);
+            panel.appendChild(link);
+        });
+
+        const all = document.createElement('button');
+        all.type = 'submit';
+        all.className = 'search-view-all';
+        all.textContent = 'VIEW ALL MATCHING RESULTS';
+        panel.appendChild(all);
+        panel.hidden = false;
+    }
+
+    input.addEventListener('input', function () {
+        const query = input.value.trim();
+        clearTimeout(debounceTimer);
+        const thisRequest = ++requestNumber;
+
+        if (query.length < 1) {
+            closeSuggestions();
+            return;
+        }
+
+        debounceTimer = setTimeout(async function () {
+            try {
+                const response = await fetch(
+                    form.action + '?q=' + encodeURIComponent(query) + '&suggest=1',
+                    { headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+                );
+                if (!response.ok) throw new Error('Search request failed');
+                const data = await response.json();
+                if (thisRequest === requestNumber) renderResults(data.results || []);
+            } catch (error) {
+                if (thisRequest === requestNumber) {
+                    showMessage('Search is temporarily unavailable. Press Search to try again.');
+                }
+            }
+        }, 180);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!form.contains(event.target)) closeSuggestions();
+    });
+
+    input.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeSuggestions();
+    });
+
+    if (input.value.trim()) {
+        input.dispatchEvent(new Event('input'));
+    }
+})();
+</script>

@@ -3,6 +3,9 @@
 
 A Django-powered e-commerce platform designed to deliver a refined and convenient online shopping experience.
 
+**Live Website:** [https://persephone-vn8s.onrender.com](https://persephone-vn8s.onrender.com)  
+**GitHub Repository:** [CodeAlpha_Persephone_Ecommerce](https://github.com/prarthanaml/CodeAlpha_Persephone_Ecommerce)
+
 ## About the Project
 
 PERSEPHONE is a luxury-inspired e-commerce website that brings together multiple shopping categories under one platform. It offers customers a curated shopping experience with an elegant interface, user-friendly navigation and essential e-commerce functionality.
@@ -19,9 +22,10 @@ PERSEPHONE is a luxury-inspired e-commerce website that brings together multiple
 - **Shopping Bag:** Add products, modify quantities and remove items.
 - **Checkout:** Place orders using Cash on Delivery.
 - **Order Management:** View order history, order details and estimated delivery information.
-- **Order Tracking:** Track order progress and cancellation eligibility.
+- **Order Tracking:** View simulated order progress and cancellation eligibility.
+- **Automatic Order Updates:** A scheduled GitHub Actions workflow runs the Django order-status management command in the cloud.
 - **Notifications:** Receive order-related notifications.
-- **Search:** Find products using the website search functionality.
+- **Search:** Find products using live product search.
 - **Information Pages:** About Us, Contact, Privacy Policy and Terms & Conditions.
 
 ## Product Categories
@@ -38,16 +42,47 @@ PERSEPHONE is a luxury-inspired e-commerce website that brings together multiple
 | Component | Technology |
 |---|---|
 | Backend | Python, Django |
-| Frontend | HTML, CSS, JavaScript |
-| Database | SQLite (local development) |
+| Frontend | HTML, CSS, JavaScript, Django Templates |
+| Local Development Database | SQLite |
+| Production Database | Neon PostgreSQL |
+| Hosting | Render |
+| Static File Serving | WhiteNoise |
+| Web Server | Gunicorn |
+| Scheduled Automation | GitHub Actions |
 | Authentication | Django Authentication |
-| Styling | Custom CSS |
 | Version Control | Git and GitHub |
+
+## Production Deployment
+
+The application is deployed on Render and uses Neon PostgreSQL as its production database. Local development can continue using SQLite.
+
+- **Live application:** [PERSEPHONE](https://persephone-vn8s.onrender.com)
+- **Application hosting:** Render
+- **Production database:** Neon PostgreSQL
+- **Static files:** Collected and served using WhiteNoise
+- **Order-status automation:** GitHub Actions scheduled workflow
+
+### Automatic Order-Status Updates
+
+The project includes a Django management command:
+
+```bash
+python manage.py update_order_statuses
+```
+
+The GitHub Actions workflow **PERSEPHONE automatic order updates** runs this command on a 15-minute schedule using the production database credentials stored as GitHub repository secrets. It runs on GitHub-hosted runners, so the developer's personal computer does not need to remain switched on.
+
+Scheduled workflow runs may occasionally be delayed by GitHub Actions.
 
 ## Project Structure
 
 ```text
 PERSEPHONE/
+│
+├── .github/
+│   └── workflows/
+│       ├── import-neon-data.yml
+│       └── persephone-order-status-scheduler.yml
 │
 ├── config/
 │   ├── settings.py
@@ -78,7 +113,7 @@ PERSEPHONE/
 └── .gitignore
 ```
 
-## Installation and Setup
+## Installation and Local Setup
 
 ### Prerequisites
 
@@ -93,13 +128,13 @@ git clone https://github.com/prarthanaml/CodeAlpha_Persephone_Ecommerce.git
 cd CodeAlpha_Persephone_Ecommerce
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it on Windows:
+On Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -113,17 +148,18 @@ python -m pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root directory.
-
-Configure the following variables:
+Create a `.env` file in the project root directory. Set the required values for your local environment:
 
 ```env
 DJANGO_SECRET_KEY=your_secret_key
+DJANGO_DEBUG=True
 EMAIL_HOST_USER=your_email_address
 EMAIL_HOST_PASSWORD=your_email_app_password
 ```
 
-Never upload your `.env` file or expose secret credentials publicly.
+For local development, omit `DATABASE_URL` to use SQLite. To connect to a PostgreSQL database, configure `DATABASE_URL` in the environment.
+
+Never upload `.env` or expose secret credentials publicly.
 
 ### 5. Apply database migrations
 
@@ -143,34 +179,42 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open the application at:
+Open the application at [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
 
-http://127.0.0.1:8000/
+## Render Deployment Configuration
 
-## Order Management
+The production service uses the following commands:
 
-PERSEPHONE includes a Django management command for automatic order-status progression:
+**Build command**
 
 ```bash
-python manage.py update_order_statuses
+pip install -r requirements.txt && python manage.py collectstatic --noinput
 ```
 
-Cloud-based scheduling of this command is planned as part of production deployment. The production system is intended to run independently of the user's personal computer.
+**Start command**
+
+```bash
+gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+```
+
+Configure production secrets and environment-specific settings in the hosting provider's environment-variable settings. Do not put secret values in this README or commit them to the repository.
 
 ## Security
 
-- Environment variables are used for sensitive configuration.
-- Secret files and the local database are excluded through `.gitignore`.
-- Password management uses Django's authentication framework.
-- Production deployment requires appropriate security settings.
+- Sensitive configuration is supplied through environment variables.
+- `.env`, local database files and private migration payloads are excluded from version control.
+- Authentication and password management use Django's authentication framework.
+- Production uses PostgreSQL and HTTPS-aware Django settings.
+- GitHub Actions accesses production credentials through repository secrets.
 
 ## Project Contact
 
 **Email:** teampersephone13@gmail.com
 
-## Repository
+## Links
 
-[PERSEPHONE – GitHub](https://github.com/prarthanaml/CodeAlpha_Persephone_Ecommerce)
+- [Live Website](https://persephone-vn8s.onrender.com)
+- [GitHub Repository](https://github.com/prarthanaml/CodeAlpha_Persephone_Ecommerce)
 
 ---
 

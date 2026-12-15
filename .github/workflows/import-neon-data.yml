@@ -1,0 +1,118 @@
+name: One-time PERSEPHONE data import
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  import-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out PERSEPHONE
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install project requirements
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Restore the private fixture
+        env:
+          FIXTURE_GZ_B64: ${{ secrets.PERSEPHONE_FIXTURE_GZ_B64 }}
+        run: |
+          python - <<'PY'
+          import base64, gzip, os
+          from pathlib import Path
+
+          encoded = os.environ.get("FIXTURE_GZ_B64", "")
+          if not encoded:
+              raise SystemExit("Missing GitHub Secret: PERSEPHONE_FIXTURE_GZ_B64")
+          decoded = gzip.decompress(base64.b64decode(encoded, validate=True))
+          Path("/tmp/persephone_migration.json").write_bytes(decoded)
+          print("Private fixture restored on the temporary runner.")
+          PY
+
+      - name: Confirm Neon tables are empty
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: localhost
+        run: |
+          python - <<'PY'
+          import os
+          os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+          import django
+          django.setup()
+          from django.apps import apps
+
+          labels = [
+              ("auth", "User"),
+              ("store", "Product"),
+              ("store", "CustomerProfile"),
+              ("store", "CustomerAddress"),
+              ("store", "Order"),
+              ("store", "OrderItem"),
+              ("store", "WishlistItem"),
+              ("store", "Notification"),
+          ]
+          counts = {
+              f"{app}.{model}": apps.get_model(app, model).objects.count()
+              for app, model in labels
+          }
+          if any(counts.values()):
+              raise SystemExit("Import stopped: at least one target table is not empty. No data was loaded.")
+          print("Empty-database check passed.")
+          PY
+
+      - name: Import all PERSEPHONE records
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: localhost
+        run: python manage.py loaddata /tmp/persephone_migration.json
+
+      - name: Verify imported record counts
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: localhost
+        run: |
+          python - <<'PY'
+          import os
+          os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+          import django
+          django.setup()
+          from django.apps import apps
+
+          expected = {
+              ("auth", "User"): 2,
+              ("store", "Product"): 36,
+              ("store", "CustomerProfile"): 2,
+              ("store", "CustomerAddress"): 3,
+              ("store", "Order"): 7,
+              ("store", "OrderItem"): 9,
+              ("store", "WishlistItem"): 2,
+              ("store", "Notification"): 8,
+          }
+          actual = {
+              f"{app}.{model}": apps.get_model(app, model).objects.count()
+              for app, model in expected
+          }
+          wanted = {f"{app}.{model}": count for (app, model), count in expected.items()}
+          if actual != wanted:
+              raise SystemExit(f"Verification failed. Expected counts: {wanted}; actual counts: {actual}")
+          print("Import verified: all expected PERSEPHONE record counts match.")
+          PY
+
+      - name: Remove temporary fixture
+        if: always()
+        run: rm -f /tmp/persephone_migration.json

@@ -24,3 +24,7 @@ run_order_status_update.bat
 
 # Local database backup
 persephone_backup.json
+persephone_migration.json
+persephone_payload.txt
+
+
